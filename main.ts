@@ -1,3 +1,16 @@
+// Striker Showdown — a 5-a-side arcade soccer game.
+// Crimson Foxes take on Azure Wolves on a small pitch built for fast breaks:
+// one-touch passes, snap shots, and a clock that never lets a lead feel safe.
+// Most goals by the final whistle takes the match; a draw stands as a draw
+// on the full-time board, with shots, saves and possession to argue over.
+// This entrypoint only hands the finished game in. It copies game/ and the
+// screenshots/ beside this file into the output directory, then asks the
+// vendored make.fun library to write dossier.json, the summary the judge
+// reads. The match itself is not played here: the game is plain static
+// files a desktop browser loads offline, and every kick, save, and cheer
+// lives in those files, not in this script.
+// Run from this directory with MAKEFUN_OUTPUT_DIR set to where the hand-in
+// should land; without it, the output goes to /output.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -22,6 +35,7 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Hand the finished match and its screenshots over to the output directory.
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -31,6 +45,7 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
 // screenshots/ and dossier.json).
+// The scorer's limits for this hand-in: stay inside them or the entry is refused.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -38,6 +53,7 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+// Build the judge's summary from the files just handed over.
 try {
   writeFileSync(
     join(out, 'dossier.json'),
